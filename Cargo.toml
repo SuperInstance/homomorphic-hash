@@ -1,0 +1,19 @@
+[package]
+name = "si-homomorphic-hash"
+version = "0.1.0"
+edition = "2021"
+description = "Additively homomorphic hash functions, hash-to-curve, incremental hashing, multi-set hash, and collision resistance testing"
+license = "MIT OR Apache-2.0"
+authors = ["SuperInstance"]
+repository = "https://github.com/SuperInstance/homomorphic-hash"
+keywords = ["homomorphic", "hash", "multiset", "incremental", "cryptography"]
+categories = ["cryptography", "algorithms"]
+readme = "README.md"
+
+[dependencies]
+curve25519-dalek = { version = "4", features = ["rand_core"] }
+sha2 = "0.10"
+blake3 = "1.5"
+rand = "0.8"
+
+[dev-dependencies]
