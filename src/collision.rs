@@ -1,12 +1,13 @@
-//! Collision resistance testing utilities.
+//! Duplicate check over generated strings.
 //!
-//! Test the collision resistance of hash functions by searching for
-//! inputs that produce the same hash output.
+//! It hashes a run of different fixed strings and looks for equal outputs.
+//! This catches a broken implementation. It says nothing about whether
+//! anyone can find collisions on purpose.
 
 use crate::additive::AdditiveHash;
 use sha2::{Digest, Sha256};
 
-/// Collision resistance tester.
+/// Duplicate-output checker.
 #[derive(Debug, Clone)]
 pub struct CollisionTester {
     /// Number of attempts to try.
@@ -14,17 +15,23 @@ pub struct CollisionTester {
 }
 
 impl CollisionTester {
+    /// Largest number of messages one call will hash.
+    pub const MAX_ATTEMPTS: usize = 10_000;
+
+    fn tries(&self) -> usize {
+        self.attempts.min(Self::MAX_ATTEMPTS)
+    }
+
     /// Create a new tester with the given number of attempts.
     pub fn new(attempts: usize) -> Self {
         Self { attempts }
     }
 
-    /// Test collision resistance of the additive hash.
-    ///
-    /// Returns `true` if no collisions were found (expected for secure hashes).
+    /// Returns `true` if the generated strings all got different hashes.
+    /// At most [`Self::MAX_ATTEMPTS`] strings are tried.
     pub fn test_additive_hash(&self) -> bool {
         let mut seen = std::collections::HashSet::new();
-        for i in 0..self.attempts {
+        for i in 0..self.tries() {
             let msg = format!("test-msg-{}", i);
             let hash = AdditiveHash::hash_single(msg.as_bytes());
             let bytes = hash.to_bytes();
@@ -36,10 +43,10 @@ impl CollisionTester {
         true
     }
 
-    /// Test collision resistance of SHA-256 for comparison.
+    /// The same check with plain SHA-256, for comparison.
     pub fn test_sha256(&self) -> bool {
         let mut seen = std::collections::HashSet::new();
-        for i in 0..self.attempts {
+        for i in 0..self.tries() {
             let msg = format!("test-msg-{}", i);
             let mut hasher = Sha256::new();
             hasher.update(msg.as_bytes());
@@ -53,11 +60,11 @@ impl CollisionTester {
         true
     }
 
-    /// Count how many hashes can be generated before seeing a duplicate byte.
-    /// Useful for verifying hash quality.
+    /// Number of strings hashed before two outputs were equal, or the number
+    /// tried (at most [`Self::MAX_ATTEMPTS`]) if none were.
     pub fn uniqueness_count(&self) -> usize {
         let mut seen = std::collections::HashSet::new();
-        for i in 0..self.attempts {
+        for i in 0..self.tries() {
             let msg = format!("unique-test-{}", i);
             let hash = AdditiveHash::hash_single(msg.as_bytes());
             let bytes = hash.to_bytes();
@@ -66,7 +73,7 @@ impl CollisionTester {
             }
             seen.insert(bytes);
         }
-        self.attempts
+        self.tries()
     }
 }
 

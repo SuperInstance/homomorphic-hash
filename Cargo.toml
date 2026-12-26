@@ -1,19 +1,22 @@
 [package]
 name = "si-homomorphic-hash"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Additively homomorphic hash functions, hash-to-curve, incremental hashing, multi-set hash, and collision resistance testing"
-license = "MIT OR Apache-2.0"
+description = "Teaching toy, must not protect anything: additive and multiset hashing over Ristretto"
+license = "MIT"
 authors = ["SuperInstance"]
 repository = "https://github.com/SuperInstance/homomorphic-hash"
 keywords = ["homomorphic", "hash", "multiset", "incremental", "cryptography"]
 categories = ["cryptography", "algorithms"]
 readme = "README.md"
+exclude = ["AGENT.md", "memory/", ".github/"]
 
 [dependencies]
-curve25519-dalek = { version = "4", features = ["rand_core"] }
+curve25519-dalek = "4"
 sha2 = "0.10"
-blake3 = "1.5"
-rand = "0.8"
 
 [dev-dependencies]
+
+# Curve arithmetic is very slow without optimisation; this affects local and CI tests only.
+[profile.dev.package.curve25519-dalek]
+opt-level = 3

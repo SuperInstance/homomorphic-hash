@@ -3,37 +3,37 @@
 //! Deterministic methods for encoding arbitrary data as elliptic curve points
 //! on Curve25519 (Ristretto), suitable for use in homomorphic hashing.
 
-use curve25519_dalek::constants::RISTRETTO_BASEPOINT_POINT;
 use curve25519_dalek::ristretto::RistrettoPoint;
-use curve25519_dalek::scalar::Scalar;
 use sha2::{Digest, Sha256};
 
 /// Hash-to-curve utility.
 pub struct HashToCurve;
 
 impl HashToCurve {
-    /// Hash a message to a Ristretto point using SHA-256 and scalar multiplication.
-    ///
-    /// This is a simplified hash-to-curve: hash the message to a scalar,
-    /// then multiply by the basepoint.
+    /// Hash a message to a Ristretto point: two SHA-256 blocks fed to the
+    /// library's hash-to-group.
     pub fn hash_sha256(message: &[u8]) -> RistrettoPoint {
-        let mut hasher = Sha256::new();
-        hasher.update(b"hash-to-curve-sha256");
-        hasher.update(message);
-        let hash = hasher.finalize();
-        let scalar = Scalar::from_bytes_mod_order(hash.into());
-        scalar * RISTRETTO_BASEPOINT_POINT
+        Self::to_group(&[b"hash-to-curve-sha256-v2", message])
     }
 
     /// Hash with a domain separator / context string.
     pub fn hash_with_context(message: &[u8], context: &[u8]) -> RistrettoPoint {
-        let mut hasher = Sha256::new();
-        hasher.update(b"hash-to-curve-v1");
-        hasher.update(context);
-        hasher.update(message);
-        let hash = hasher.finalize();
-        let scalar = Scalar::from_bytes_mod_order(hash.into());
-        scalar * RISTRETTO_BASEPOINT_POINT
+        // The length keeps the end of the context apart from the message.
+        let length = (context.len() as u64).to_le_bytes();
+        Self::to_group(&[b"hash-to-curve-v2", &length, context, message])
+    }
+
+    fn to_group(parts: &[&[u8]]) -> RistrettoPoint {
+        let mut wide = [0u8; 64];
+        for (block, half) in wide.chunks_mut(32).enumerate() {
+            let mut hasher = Sha256::new();
+            hasher.update([block as u8]);
+            for part in parts {
+                hasher.update(part);
+            }
+            half.copy_from_slice(&hasher.finalize());
+        }
+        RistrettoPoint::from_uniform_bytes(&wide)
     }
 
     /// Hash to a point different from the basepoint by using two hash invocations.
