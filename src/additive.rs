@@ -6,7 +6,7 @@
 use curve25519_dalek::constants::RISTRETTO_BASEPOINT_POINT;
 use curve25519_dalek::ristretto::RistrettoPoint;
 use curve25519_dalek::scalar::Scalar;
-use sha2::{Sha256, Digest};
+use sha2::{Digest, Sha256};
 
 /// An additively homomorphic hash function.
 #[derive(Debug, Clone, PartialEq)]

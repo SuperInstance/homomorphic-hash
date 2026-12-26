@@ -4,7 +4,7 @@
 //! inputs that produce the same hash output.
 
 use crate::additive::AdditiveHash;
-use sha2::{Sha256, Digest};
+use sha2::{Digest, Sha256};
 
 /// Collision resistance tester.
 #[derive(Debug, Clone)]

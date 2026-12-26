@@ -12,13 +12,13 @@
 //! - [`collision`] — Collision resistance testing utilities
 
 pub mod additive;
+pub mod collision;
 pub mod curve;
 pub mod incremental;
 pub mod multiset;
-pub mod collision;
 
 pub use additive::AdditiveHash;
+pub use collision::CollisionTester;
 pub use curve::HashToCurve;
 pub use incremental::IncrementalHash;
 pub use multiset::MultiSetHash;
-pub use collision::CollisionTester;
