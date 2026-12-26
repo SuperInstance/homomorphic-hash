@@ -1,9 +1,10 @@
 //! Multi-set hash (MSet-Hash) from elliptic curve operations.
 //!
 //! A hash of a multiset that supports union and difference operations.
-//! H(A ∪ B) = H(A) + H(B), H(A - B) = H(A) - H(B).
+//! H(A + B) = H(A) + H(B), and H(A - B) = H(A) - H(B) when B is part of A.
 
 use crate::additive::AdditiveHash;
+use curve25519_dalek::scalar::Scalar;
 use std::collections::HashMap;
 
 /// A multi-set hash.
@@ -33,12 +34,18 @@ impl MultiSetHash {
         msh
     }
 
-    /// Add an element to the multiset.
+    /// Add an element to the multiset. A count already at `u64::MAX` stays there.
     pub fn insert(&mut self, element: &[u8]) {
+        self.add_copies(element, 1);
+    }
+
+    /// Add up to `copies` of an element, keeping the hash in step with the count.
+    fn add_copies(&mut self, element: &[u8], copies: u64) {
         let count = self.counts.entry(element.to_vec()).or_insert(0);
-        *count += 1;
-        let elem_hash = AdditiveHash::hash_single(element);
-        self.hash = self.hash.add(&elem_hash);
+        let added = copies.min(u64::MAX - *count);
+        *count += added;
+        let points = AdditiveHash::hash_single(element).scale(&Scalar::from(added));
+        self.hash = self.hash.add(&points);
     }
 
     /// Remove one occurrence of an element.
@@ -62,22 +69,29 @@ impl MultiSetHash {
         self.counts.get(element).copied().unwrap_or(0)
     }
 
-    /// Merge another multiset hash into this one (union).
+    /// Merge another multiset hash into this one (union, counts add).
+    /// Counts stop at `u64::MAX`.
     pub fn merge(&mut self, other: &MultiSetHash) {
-        self.hash = self.hash.add(&other.hash);
         for (elem, count) in &other.counts {
-            *self.counts.entry(elem.clone()).or_insert(0) += count;
+            self.add_copies(elem, *count);
         }
     }
 
-    /// Subtract another multiset hash from this one (difference).
+    /// Subtract another multiset hash from this one (difference). Copies that
+    /// are not held here are ignored, so a count never goes below zero.
     pub fn subtract(&mut self, other: &MultiSetHash) {
-        self.hash = self.hash.sub(&other.hash);
         for (elem, count) in &other.counts {
-            let entry = self.counts.entry(elem.clone()).or_insert(0);
-            *entry = entry.saturating_sub(*count);
-            if *entry == 0 {
+            let held = self.count(elem);
+            let taken = held.min(*count);
+            if taken == 0 {
+                continue;
+            }
+            let points = AdditiveHash::hash_single(elem).scale(&Scalar::from(taken));
+            self.hash = self.hash.sub(&points);
+            if taken == held {
                 self.counts.remove(elem);
+            } else {
+                self.counts.insert(elem.clone(), held - taken);
             }
         }
     }
@@ -89,7 +103,7 @@ impl MultiSetHash {
 
     /// Total number of elements (counting duplicates).
     pub fn total_count(&self) -> u64 {
-        self.counts.values().sum()
+        self.counts.values().fold(0, |a, &b| a.saturating_add(b))
     }
 
     /// Number of distinct elements.

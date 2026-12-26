@@ -1,12 +1,12 @@
-//! Additively homomorphic hash over elliptic curve groups.
+//! Additive hash of a collection of messages. A teaching toy.
 //!
-//! Hash function H where H(a + b) = H(a) + H(b) in the group.
-//! Uses Curve25519 Ristretto for the group structure.
+//! The hash of several messages is the sum of their hashes, so
+//! H([a, b]) = H([a]) + H([b]). It does not add message contents.
+//! Uses the Ristretto group over Curve25519.
 
-use curve25519_dalek::constants::RISTRETTO_BASEPOINT_POINT;
 use curve25519_dalek::ristretto::RistrettoPoint;
 use curve25519_dalek::scalar::Scalar;
-use sha2::{Sha256, Digest};
+use sha2::{Digest, Sha512};
 
 /// An additively homomorphic hash function.
 #[derive(Debug, Clone, PartialEq)]
@@ -57,14 +57,12 @@ impl AdditiveHash {
         self.point.compress().to_bytes()
     }
 
-    /// Hash a message to a curve point using a deterministic encoding.
+    /// Map a message to a group element with the library's hash-to-group.
     fn hash_to_point(message: &[u8]) -> RistrettoPoint {
-        let mut hasher = Sha256::new();
-        hasher.update(b"homomorphic-hash-v1");
+        let mut hasher = Sha512::new();
+        hasher.update(b"homomorphic-hash-v2");
         hasher.update(message);
-        let hash = hasher.finalize();
-        let scalar = Scalar::from_bytes_mod_order(hash.into());
-        scalar * RISTRETTO_BASEPOINT_POINT
+        RistrettoPoint::from_uniform_bytes(&hasher.finalize().into())
     }
 
     /// The zero/identity hash.
