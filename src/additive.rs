@@ -1,7 +1,7 @@
 //! Additive hash of a collection of messages. A teaching toy.
 //!
 //! The hash of several messages is the sum of their hashes, so
-//! H([a, b]) = H([a]) + H([b]). It does not add message contents.
+//! H(\[a, b\]) = H(\[a\]) + H(\[b\]). It does not add message contents.
 //! Uses the Ristretto group over Curve25519.
 
 use curve25519_dalek::ristretto::RistrettoPoint;
