@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Hardening release: homepage=repository removed (STANDARDS); version 0.2.0->0.2.1; README related-crates cross-links; CI: fmt + clippy --all-targets + timeout/concurrency caps.
+
 ## 0.2.0
 
 - Messages are now mapped with the library's hash-to-group. **All hash values change**; recompute stored ones.

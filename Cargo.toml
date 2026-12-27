@@ -1,6 +1,6 @@
 [package]
 name = "si-homomorphic-hash"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Teaching toy, must not protect anything: additive and multiset hashing over Ristretto"
 license = "MIT"
@@ -9,7 +9,6 @@ repository = "https://github.com/SuperInstance/homomorphic-hash"
 keywords = ["homomorphic", "hash", "multiset", "incremental", "cryptography"]
 categories = ["cryptography", "algorithms"]
 readme = "README.md"
-homepage = "https://github.com/SuperInstance/homomorphic-hash"
 documentation = "https://docs.rs/si-homomorphic-hash"
 exclude = ["AGENT.md", "memory/", ".github/"]
 

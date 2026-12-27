@@ -44,6 +44,11 @@ cargo run --release --example proving_ground
 
 Measured scale numbers: [docs/THOR-PROVING-GROUND.md](docs/THOR-PROVING-GROUND.md).
 
+## Related crates
+
+- [si-commitment-scheme](https://crates.io/crates/si-commitment-scheme) — A teaching toy that must not protect anything: Pedersen and salted hash commitments
+- [si-zero-knowledge](https://crates.io/crates/si-zero-knowledge) — Teaching toy, must not protect anything: Schnorr and DLEQ proofs, sigma transcripts, Fiat-Shamir
+
 ## License
 
 MIT
