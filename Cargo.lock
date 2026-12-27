@@ -140,7 +140,7 @@ dependencies = [
 
 [[package]]
 name = "si-homomorphic-hash"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "curve25519-dalek",
  "sha2",
