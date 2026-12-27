@@ -9,6 +9,8 @@ repository = "https://github.com/SuperInstance/homomorphic-hash"
 keywords = ["homomorphic", "hash", "multiset", "incremental", "cryptography"]
 categories = ["cryptography", "algorithms"]
 readme = "README.md"
+homepage = "https://github.com/SuperInstance/homomorphic-hash"
+documentation = "https://docs.rs/si-homomorphic-hash"
 exclude = ["AGENT.md", "memory/", ".github/"]
 
 [dependencies]

@@ -14,8 +14,9 @@ Additive hashing over the Ristretto group (Curve25519), written to show how the 
 
 ## Install
 
-```bash
-cargo add si-homomorphic-hash
+```toml
+[dependencies]
+si-homomorphic-hash = "0.2"
 ```
 
 ## Usage
@@ -31,6 +32,17 @@ let combined = h1.add(&h2);
 let both = AdditiveHash::hash_many(&[b"hello", b"world"]);
 assert!(combined.eq(&both));
 ```
+
+## Example
+
+`examples/basic.rs` hashes two messages separately and together and checks the homomorphic property; `examples/proving_ground.rs` is the scale harness.
+
+```bash
+cargo run --example basic
+cargo run --release --example proving_ground
+```
+
+Measured scale numbers: [docs/THOR-PROVING-GROUND.md](docs/THOR-PROVING-GROUND.md).
 
 ## License
 
